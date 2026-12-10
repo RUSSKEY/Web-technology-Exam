@@ -567,3 +567,50 @@ function showAlert(message, type) {
         alert.remove();
     }, 5000);
 }
+
+// ==================== ЯНДЕКС.КАРТЫ ====================
+
+document.addEventListener('DOMContentLoaded', function() {
+    ymaps.ready(initMap);
+});
+
+function initMap() {
+    const myMap = new ymaps.Map('mapContainer', {
+        center: [55.751244, 37.618423],
+        zoom: 11,
+        controls: ['zoomControl', 'searchControl', 'typeSelector', 'fullscreenControl']
+    });
+    
+    const branches = [
+        {
+            name: 'Филиал на Арбате',
+            address: 'г. Москва, ул. Арбат, 10',
+            phone: '+7 (495) 123-45-67',
+            coords: [55.7520, 37.5880]
+        },
+        {
+            name: 'Филиал на Тверской',
+            address: 'г. Москва, ул. Тверская, 15',
+            phone: '+7 (495) 234-56-78',
+            coords: [55.7650, 37.6050]
+        },
+        {
+            name: 'Филиал на Ленинском',
+            address: 'г. Москва, Ленинский проспект, 25',
+            phone: '+7 (495) 345-67-89',
+            coords: [55.7100, 37.5900]
+        }
+    ];
+    
+    branches.forEach(branch => {
+        const placemark = new ymaps.Placemark(branch.coords, {
+            balloonContentHeader: branch.name,
+            balloonContentBody: `<strong>Адрес:</strong> ${branch.address}<br><strong>Телефон:</strong> ${branch.phone}`,
+            hintContent: branch.name
+        }, {
+            preset: 'islands#blueEducationIcon'
+        });
+        
+        myMap.geoObjects.add(placemark);
+    });
+}

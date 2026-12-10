@@ -309,7 +309,41 @@
     </div>
 </div>
 
-    <!-- Футер -->
+    <!-- Интерактивная карта -->
+<section id="map" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Наши филиалы</h2>
+        <p class="text-center lead mb-4">Найдите ближайший к вам филиал школы LinguaSchool</p>
+        <div id="mapContainer" style="width: 100%; height: 500px;"></div>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-geo-alt-fill text-primary"></i> Филиал на Арбате</h5>
+                        <p class="card-text"><strong>Адрес:</strong> г. Москва, ул. Арбат, 10<br><strong>Телефон:</strong> +7 (495) 123-45-67<br><strong>Часы работы:</strong> Пн-Пт 9:00-21:00, Сб-Вс 10:00-18:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-geo-alt-fill text-primary"></i> Филиал на Тверской</h5>
+                        <p class="card-text"><strong>Адрес:</strong> г. Москва, ул. Тверская, 15<br><strong>Телефон:</strong> +7 (495) 234-56-78<br><strong>Часы работы:</strong> Пн-Пт 9:00-21:00, Сб-Вс 10:00-18:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-geo-alt-fill text-primary"></i> Филиал на Ленинском</h5>
+                        <p class="card-text"><strong>Адрес:</strong> г. Москва, Ленинский проспект, 25<br><strong>Телефон:</strong> +7 (495) 345-67-89<br><strong>Часы работы:</strong> Пн-Пт 9:00-21:00, Сб-Вс 10:00-18:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Футер -->
     <footer id="contacts" class="bg-dark text-light py-4 mt-5">
         <div class="container">
             <div class="row">
@@ -336,6 +370,7 @@
     </footer>
 
     <!-- Bootstrap JS -->
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Наш скрипт -->
     <script src="main.js"></script>

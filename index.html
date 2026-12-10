@@ -175,26 +175,139 @@
         </div>
     </section>
 
-    <!-- Модальное окно заявки (пока пустое, заполним в Шаге 4) -->
-    <div class="modal fade" id="orderModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="orderModalTitle">Оформление заявки</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="orderForm">
-                        <!-- Поля формы будут добавлены в Шаге 4 -->
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="button" class="btn btn-primary" id="submitOrderBtn">Отправить</button>
-                </div>
+    <!-- Модальное окно заявки -->
+<div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderModalTitle">Оформление заявки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="orderForm">
+                    <!-- Скрытые поля -->
+                    <input type="hidden" id="orderCourseId" name="course_id">
+                    <input type="hidden" id="orderTutorId" name="tutor_id">
+                    <input type="hidden" id="orderId" name="id">
+
+                    <!-- Название курса -->
+                    <div class="mb-3">
+                        <label class="form-label">Название курса</label>
+                        <input type="text" class="form-control" id="orderCourseName" readonly>
+                    </div>
+
+                    <!-- Преподаватель -->
+                    <div class="mb-3">
+                        <label class="form-label">Преподаватель</label>
+                        <input type="text" class="form-control" id="orderTeacher" readonly>
+                    </div>
+
+                    <!-- Дата начала -->
+                    <div class="mb-3">
+                        <label class="form-label">Дата начала курса</label>
+                        <select class="form-select" id="orderStartDate" required>
+                            <option value="">-- Выберите дату --</option>
+                        </select>
+                    </div>
+
+                    <!-- Время занятия -->
+                    <div class="mb-3">
+                        <label class="form-label">Время занятия</label>
+                        <select class="form-select" id="orderStartTime" disabled required>
+                            <option value="">-- Сначала выберите дату --</option>
+                        </select>
+                        <small class="text-muted" id="orderEndTime"></small>
+                    </div>
+
+                    <!-- Продолжительность -->
+                    <div class="mb-3">
+                        <label class="form-label">Продолжительность курса</label>
+                        <input type="text" class="form-control" id="orderDuration" readonly>
+                    </div>
+
+                    <!-- Количество студентов -->
+                    <div class="mb-3">
+                        <label class="form-label">Количество студентов в группе</label>
+                        <input type="number" class="form-control" id="orderPersons" min="1" max="20" value="1" required>
+                    </div>
+
+                    <!-- Дополнительные опции -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Дополнительные параметры</label>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optEarlyReg">
+                            <label class="form-check-label" for="optEarlyReg">
+                                Ранняя регистрация (за месяц) — скидка 10%
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optGroupEnroll">
+                            <label class="form-check-label" for="optGroupEnroll">
+                                Групповая запись (5+ человек) — скидка 15%
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optIntensive">
+                            <label class="form-check-label" for="optIntensive">
+                                Интенсивный курс (5+ часов в неделю) — +20%
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optSupplementary">
+                            <label class="form-check-label" for="optSupplementary">
+                                Дополнительные учебные материалы — +2000 руб/студент
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optPersonalized">
+                            <label class="form-check-label" for="optPersonalized">
+                                Индивидуальные занятия — +1500 руб/неделю
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optExcursions">
+                            <label class="form-check-label" for="optExcursions">
+                                Культурные экскурсии — +25%
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optAssessment">
+                            <label class="form-check-label" for="optAssessment">
+                                Оценка уровня владения языком — +300 руб
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input calc-option" type="checkbox" id="optInteractive">
+                            <label class="form-check-label" for="optInteractive">
+                                Доступ к интерактивной платформе — +50%
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Итоговая стоимость -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Общая стоимость</label>
+                        <div class="alert alert-info mb-0">
+                            <strong id="orderTotalPrice">0</strong> руб.
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="submitOrderBtn">Отправить</button>
             </div>
         </div>
     </div>
+</div>
 
     <!-- Футер -->
     <footer id="contacts" class="bg-dark text-light py-4 mt-5">

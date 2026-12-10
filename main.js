@@ -13,11 +13,19 @@ const coursesPerPage = 5;
 // Выбранный репетитор
 let selectedTutorId = null;
 
+// Текущий выбранный курс для заявки
+let currentOrderCourse = null;
+
+// Режим модального окна: 'create' или 'edit'
+let orderMode = 'create';
+let editingOrderId = null;
+
 // При загрузке страницы
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Страница загружена');
     loadCourses();
     loadTutors();
+    setupOrderForm();
 });
 
 // ==================== КУРСЫ ====================
@@ -42,14 +50,12 @@ function renderCourses() {
     const searchValue = document.getElementById('courseSearch').value.toLowerCase();
     const levelFilter = document.getElementById('courseLevelFilter').value;
     
-    // Фильтруем курсы
     let filteredCourses = allCourses.filter(course => {
         const matchesName = course.name.toLowerCase().includes(searchValue);
         const matchesLevel = levelFilter === '' || course.level === levelFilter;
         return matchesName && matchesLevel;
     });
     
-    // Пагинация
     const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
     const startIndex = (currentCoursePage - 1) * coursesPerPage;
     const endIndex = startIndex + coursesPerPage;
@@ -115,7 +121,6 @@ function changeCoursePage(page) {
     renderCourses();
 }
 
-// Поиск и фильтр курсов
 document.getElementById('courseSearch').addEventListener('input', function() {
     currentCoursePage = 1;
     renderCourses();
@@ -136,11 +141,7 @@ async function loadTutors() {
         }
         allTutors = await response.json();
         console.log('Репетиторы загружены:', allTutors);
-        
-        // Заполняем фильтры
         fillTutorFilters();
-        
-        // Отображаем репетиторов
         renderTutors();
     } catch (error) {
         console.error('Ошибка:', error);
@@ -148,18 +149,15 @@ async function loadTutors() {
     }
 }
 
-// Заполняем выпадающие списки фильтра
 function fillTutorFilters() {
     const langFilter = document.getElementById('tutorLangFilter');
     const qualFilter = document.getElementById('tutorQualFilter');
     
-    // Собираем уникальные языки
     const allLanguages = new Set();
     allTutors.forEach(tutor => {
         tutor.languages_offered.forEach(lang => allLanguages.add(lang));
     });
     
-    // Добавляем языки в select
     allLanguages.forEach(lang => {
         const option = document.createElement('option');
         option.value = lang;
@@ -167,7 +165,6 @@ function fillTutorFilters() {
         langFilter.appendChild(option);
     });
     
-    // Уровни квалификации
     const levels = ['Beginner', 'Intermediate', 'Advanced'];
     levels.forEach(level => {
         const option = document.createElement('option');
@@ -183,7 +180,6 @@ function renderTutors() {
     const qualFilter = document.getElementById('tutorQualFilter').value;
     const expFilter = document.getElementById('tutorExpFilter').value;
     
-    // Фильтруем репетиторов
     let filteredTutors = allTutors.filter(tutor => {
         const matchesLang = langFilter === '' || tutor.languages_offered.includes(langFilter);
         const matchesQual = qualFilter === '' || tutor.language_level === qualFilter;
@@ -200,7 +196,6 @@ function renderTutors() {
     
     filteredTutors.forEach(tutor => {
         const row = document.createElement('tr');
-        // Подсветка выбранного репетитора
         if (tutor.id === selectedTutorId) {
             row.classList.add('tutor-selected');
         }
@@ -222,9 +217,7 @@ function renderTutors() {
     });
 }
 
-// Выбор репетитора
 function selectTutor(tutorId) {
-    // Если тот же репетитор — снимаем выбор
     if (selectedTutorId === tutorId) {
         selectedTutorId = null;
     } else {
@@ -237,10 +230,320 @@ function selectTutor(tutorId) {
     }
 }
 
-// Фильтры репетиторов
 document.getElementById('tutorLangFilter').addEventListener('change', renderTutors);
 document.getElementById('tutorQualFilter').addEventListener('change', renderTutors);
 document.getElementById('tutorExpFilter').addEventListener('input', renderTutors);
+
+// ==================== МОДАЛЬНОЕ ОКНО ЗАЯВКИ ====================
+
+// Настройка обработчиков формы заявки
+function setupOrderForm() {
+    // При изменении даты — обновляем список времени
+    document.getElementById('orderStartDate').addEventListener('change', function() {
+        updateTimeOptions();
+        calculatePrice();
+    });
+    
+    // При изменении количества студентов
+    document.getElementById('orderPersons').addEventListener('input', function() {
+        // Автоматически отмечаем групповую запись если 5+
+        const persons = parseInt(this.value) || 1;
+        document.getElementById('optGroupEnroll').checked = persons >= 5;
+        calculatePrice();
+    });
+    
+    // При изменении любого чекбокса — пересчитываем стоимость
+    document.querySelectorAll('.calc-option').forEach(checkbox => {
+        checkbox.addEventListener('change', calculatePrice);
+    });
+    
+    // Кнопка отправки
+    document.getElementById('submitOrderBtn').addEventListener('click', submitOrder);
+}
+
+// Открытие модального окна
+function openOrderModal(courseId) {
+    // Находим курс
+    currentOrderCourse = allCourses.find(c => c.id === courseId);
+    if (!currentOrderCourse) {
+        showAlert('Курс не найден', 'danger');
+        return;
+    }
+    
+    // Сбрасываем режим на создание
+    orderMode = 'create';
+    editingOrderId = null;
+    document.getElementById('orderModalTitle').textContent = 'Оформление заявки';
+    document.getElementById('submitOrderBtn').textContent = 'Отправить';
+    
+    // Заполняем поля
+    document.getElementById('orderCourseId').value = currentOrderCourse.id;
+    document.getElementById('orderTutorId').value = selectedTutorId || '';
+    document.getElementById('orderCourseName').value = currentOrderCourse.name;
+    document.getElementById('orderTeacher').value = currentOrderCourse.teacher;
+    document.getElementById('orderDuration').value = 
+        `${currentOrderCourse.total_length} нед. (${currentOrderCourse.total_length * currentOrderCourse.week_length} часов всего)`;
+    
+    // Заполняем даты начала
+    const startSelect = document.getElementById('orderStartDate');
+    startSelect.innerHTML = '<option value="">-- Выберите дату --</option>';
+    currentOrderCourse.start_dates.forEach(dateStr => {
+        const date = new Date(dateStr);
+        const datePart = date.toISOString().split('T')[0];
+        const timePart = date.toTimeString().split(' ')[0].substring(0, 5);
+        const option = document.createElement('option');
+        option.value = dateStr;
+        option.textContent = `${datePart} ${timePart}`;
+        startSelect.appendChild(option);
+    });
+    
+    // Сбрасываем время
+    document.getElementById('orderStartTime').innerHTML = '<option value="">-- Сначала выберите дату --</option>';
+    document.getElementById('orderStartTime').disabled = true;
+    document.getElementById('orderEndTime').textContent = '';
+    
+    // Сбрасываем количество студентов
+    document.getElementById('orderPersons').value = 1;
+    
+    // Сбрасываем чекбоксы
+    document.querySelectorAll('.calc-option').forEach(cb => cb.checked = false);
+    
+    // Автоматически отмечаем интенсивный курс если 5+ часов в неделю
+    if (currentOrderCourse.week_length >= 5) {
+        document.getElementById('optIntensive').checked = true;
+    }
+    
+    // Открываем модалку
+    const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+    modal.show();
+    
+    // Считаем начальную стоимость
+    calculatePrice();
+}
+
+// Обновление списка времени при выборе даты
+function updateTimeOptions() {
+    const startDateValue = document.getElementById('orderStartDate').value;
+    const timeSelect = document.getElementById('orderStartTime');
+    
+    if (!startDateValue) {
+        timeSelect.innerHTML = '<option value="">-- Сначала выберите дату --</option>';
+        timeSelect.disabled = true;
+        document.getElementById('orderEndTime').textContent = '';
+        return;
+    }
+    
+    const startDate = new Date(startDateValue);
+    const startTime = startDate.getHours();
+    const durationHours = currentOrderCourse.week_length; // часов в неделю = часов за занятие
+    
+    // Время окончания
+    const endDate = new Date(startDate);
+    endDate.setHours(startDate.getHours() + durationHours);
+    
+    const startTimeStr = startDate.toTimeString().substring(0, 5);
+    const endTimeStr = endDate.toTimeString().substring(0, 5);
+    
+    timeSelect.innerHTML = `<option value="${startTimeStr}">${startTimeStr} - ${endTimeStr}</option>`;
+    timeSelect.disabled = false;
+    document.getElementById('orderEndTime').textContent = 
+        `Продолжительность занятия: ${durationHours} ч. Окончание: ${endTimeStr}`;
+    
+    calculatePrice();
+}
+
+// Расчёт стоимости
+function calculatePrice() {
+    if (!currentOrderCourse) {
+        document.getElementById('orderTotalPrice').textContent = '0';
+        return;
+    }
+    
+    const courseFeePerHour = currentOrderCourse.course_fee_per_hour;
+    const totalLength = currentOrderCourse.total_length; // недель
+    const weekLength = currentOrderCourse.week_length; // часов в неделю
+    const durationInHours = totalLength * weekLength; // всего часов
+    
+    const startDateValue = document.getElementById('orderStartDate').value;
+    const timeStartValue = document.getElementById('orderStartTime').value;
+    
+    // Если дата или время не выбраны — считаем базовую стоимость
+    let isWeekendOrHoliday = 1;
+    if (startDateValue) {
+        const date = new Date(startDateValue);
+        const dayOfWeek = date.getDay(); // 0=вс, 6=сб
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
+            isWeekendOrHoliday = 1.5;
+        }
+    }
+    
+    let morningSurcharge = 0;
+    let eveningSurcharge = 0;
+    if (timeStartValue) {
+        const hour = parseInt(timeStartValue.split(':')[0]);
+        if (hour >= 9 && hour < 12) {
+            morningSurcharge = 400;
+        }
+        if (hour >= 18 && hour < 20) {
+            eveningSurcharge = 1000;
+        }
+    }
+    
+    const persons = parseInt(document.getElementById('orderPersons').value) || 1;
+    
+    // Базовая формула: ((courseFeePerHour × durationInHours × isWeekendOrHoliday) + morningSurcharge + eveningSurcharge) × studentsNumber
+    let basePrice = ((courseFeePerHour * durationInHours * isWeekendOrHoliday) + morningSurcharge + eveningSurcharge) * persons;
+    
+    // Процентные надбавки/скидки
+    const optIntensive = document.getElementById('optIntensive').checked;
+    const optExcursions = document.getElementById('optExcursions').checked;
+    const optInteractive = document.getElementById('optInteractive').checked;
+    const optEarlyReg = document.getElementById('optEarlyReg').checked;
+    const optGroupEnroll = document.getElementById('optGroupEnroll').checked;
+    
+    // Интенсивный курс +20%
+    if (optIntensive) {
+        basePrice *= 1.2;
+    }
+    
+    // Экскурсии +25%
+    if (optExcursions) {
+        basePrice *= 1.25;
+    }
+    
+    // Интерактивная платформа +50%
+    if (optInteractive) {
+        basePrice *= 1.5;
+    }
+    
+    // Ранняя регистрация -10%
+    if (optEarlyReg) {
+        basePrice *= 0.9;
+    }
+    
+    // Групповая запись -15%
+    if (optGroupEnroll) {
+        basePrice *= 0.85;
+    }
+    
+    // Фиксированные надбавки
+    const optSupplementary = document.getElementById('optSupplementary').checked;
+    const optPersonalized = document.getElementById('optPersonalized').checked;
+    const optAssessment = document.getElementById('optAssessment').checked;
+    
+    // Доп. материалы +2000 руб за студента
+    if (optSupplementary) {
+        basePrice += 2000 * persons;
+    }
+    
+    // Индивидуальные занятия +1500 руб за каждую неделю курса
+    if (optPersonalized) {
+        basePrice += 1500 * totalLength;
+    }
+    
+    // Оценка уровня +300 руб
+    if (optAssessment) {
+        basePrice += 300;
+    }
+    
+    // Округляем до целого
+    basePrice = Math.round(basePrice);
+    
+    document.getElementById('orderTotalPrice').textContent = basePrice.toLocaleString('ru-RU');
+}
+
+// Отправка заявки
+async function submitOrder() {
+    // Проверяем обязательные поля
+    const courseId = document.getElementById('orderCourseId').value;
+    const tutorId = document.getElementById('orderTutorId').value;
+    const dateStart = document.getElementById('orderStartDate').value;
+    const timeStart = document.getElementById('orderStartTime').value;
+    const persons = parseInt(document.getElementById('orderPersons').value);
+    
+    if (!courseId && !tutorId) {
+        showAlert('Выберите курс или репетитора', 'warning');
+        return;
+    }
+    
+    if (!dateStart) {
+        showAlert('Выберите дату начала курса', 'warning');
+        return;
+    }
+    
+    if (!timeStart) {
+        showAlert('Выберите время занятия', 'warning');
+        return;
+    }
+    
+    if (!persons || persons < 1 || persons > 20) {
+        showAlert('Количество студентов должно быть от 1 до 20', 'warning');
+        return;
+    }
+    
+    // Формируем данные для отправки
+    const price = parseInt(document.getElementById('orderTotalPrice').textContent.replace(/\s/g, ''));
+    const duration = currentOrderCourse.total_length * currentOrderCourse.week_length;
+    
+    const orderData = {
+        course_id: courseId ? parseInt(courseId) : null,
+        tutor_id: tutorId ? parseInt(tutorId) : null,
+        date_start: dateStart.split('T')[0], // формат YYYY-MM-DD
+        time_start: timeStart, // формат HH:MM
+        duration: duration,
+        persons: persons,
+        price: price,
+        early_registration: document.getElementById('optEarlyReg').checked,
+        group_enrollment: document.getElementById('optGroupEnroll').checked,
+        intensive_course: document.getElementById('optIntensive').checked,
+        supplementary: document.getElementById('optSupplementary').checked,
+        personalized: document.getElementById('optPersonalized').checked,
+        excursions: document.getElementById('optExcursions').checked,
+        assessment: document.getElementById('optAssessment').checked,
+        interactive: document.getElementById('optInteractive').checked
+    };
+    
+    try {
+        let response;
+        if (orderMode === 'create') {
+            // POST-запрос для создания
+            response = await fetch(`${API_BASE_URL}/orders?api_key=${API_KEY}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            });
+        } else {
+            // PUT-запрос для редактирования
+            response = await fetch(`${API_BASE_URL}/orders/${editingOrderId}?api_key=${API_KEY}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            });
+        }
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Ошибка при сохранении заявки');
+        }
+        
+        const result = await response.json();
+        console.log('Заявка сохранена:', result);
+        
+        showAlert('Заявка успешно оформлена!', 'success');
+        
+        // Закрываем модалку
+        const modal = bootstrap.Modal.getInstance(document.getElementById('orderModal'));
+        modal.hide();
+        
+    } catch (error) {
+        console.error('Ошибка:', error);
+        showAlert(`Ошибка: ${error.message}`, 'danger');
+    }
+}
 
 // ==================== ОБЩИЕ ФУНКЦИИ ====================
 
@@ -257,10 +560,4 @@ function showAlert(message, type) {
     setTimeout(() => {
         alert.remove();
     }, 5000);
-}
-
-// Заглушка для модалки (заполним в Шаге 4)
-function openOrderModal(courseId) {
-    console.log('Открыть модалку для курса:', courseId);
-    showAlert('Форма заявки будет добавлена в Шаге 4', 'info');
 }

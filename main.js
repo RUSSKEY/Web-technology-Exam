@@ -482,26 +482,32 @@ async function submitOrder() {
     }
     
     // Формируем данные для отправки
-    const price = parseInt(document.getElementById('orderTotalPrice').textContent.replace(/\s/g, ''));
-    const duration = currentOrderCourse.total_length * currentOrderCourse.week_length;
-    
-    const orderData = {
-        course_id: courseId ? parseInt(courseId) : null,
-        tutor_id: tutorId ? parseInt(tutorId) : null,
-        date_start: dateStart.split('T')[0], // формат YYYY-MM-DD
-        time_start: timeStart, // формат HH:MM
-        duration: duration,
-        persons: persons,
-        price: price,
-        early_registration: document.getElementById('optEarlyReg').checked,
-        group_enrollment: document.getElementById('optGroupEnroll').checked,
-        intensive_course: document.getElementById('optIntensive').checked,
-        supplementary: document.getElementById('optSupplementary').checked,
-        personalized: document.getElementById('optPersonalized').checked,
-        excursions: document.getElementById('optExcursions').checked,
-        assessment: document.getElementById('optAssessment').checked,
-        interactive: document.getElementById('optInteractive').checked
-    };
+    // Формируем данные для отправки
+const price = parseInt(document.getElementById('orderTotalPrice').textContent.replace(/\s/g, ''));
+const duration = currentOrderCourse.total_length * currentOrderCourse.week_length;
+
+const orderData = {
+    date_start: dateStart.split('T')[0],
+    time_start: timeStart,
+    duration: duration,
+    persons: persons,
+    price: price,
+    early_registration: document.getElementById('optEarlyReg').checked,
+    group_enrollment: document.getElementById('optGroupEnroll').checked,
+    intensive_course: document.getElementById('optIntensive').checked,
+    supplementary: document.getElementById('optSupplementary').checked,
+    personalized: document.getElementById('optPersonalized').checked,
+    excursions: document.getElementById('optExcursions').checked,
+    assessment: document.getElementById('optAssessment').checked,
+    interactive: document.getElementById('optInteractive').checked
+};
+
+// Передаём только одно из двух полей: course_id или tutor_id
+if (courseId) {
+    orderData.course_id = parseInt(courseId);
+} else if (tutorId) {
+    orderData.tutor_id = parseInt(tutorId);
+}
     
     try {
         let response;

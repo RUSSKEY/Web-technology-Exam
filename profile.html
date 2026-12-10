@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — LinguaSchool</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Наши стили -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Шапка сайта -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-translate me-2"></i>
+                <span>LinguaSchool</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="profile.html">Личный кабинет</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Область уведомлений -->
+    <div class="container mt-3" id="alertContainer"></div>
+
+    <!-- Основной контент -->
+    <div class="container py-5">
+        <h1 class="mb-4">Личный кабинет</h1>
+        
+        <!-- Таблица заявок -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>№</th>
+                        <th>Название курса</th>
+                        <th>Дата занятия</th>
+                        <th>Общая стоимость</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <!-- Заполняется через JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Пагинация -->
+        <nav>
+            <ul class="pagination justify-content-center" id="ordersPagination"></ul>
+        </nav>
+    </div>
+
+    <!-- Модальное окно просмотра заявки -->
+    <div class="modal fade" id="viewOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Просмотр заявки</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="viewOrderContent">
+                    <!-- Заполняется через JS -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования заявки -->
+    <div class="modal fade" id="editOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Редактирование заявки</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editOrderForm">
+                        <input type="hidden" id="editOrderId">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Дата начала курса</label>
+                            <input type="date" class="form-control" id="editDateStart" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Время занятия</label>
+                            <input type="time" class="form-control" id="editTimeStart" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Количество студентов</label>
+                            <input type="number" class="form-control" id="editPersons" min="1" max="20" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Дополнительные параметры</label>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editEarlyReg">
+                                <label class="form-check-label" for="editEarlyReg">Ранняя регистрация — скидка 10%</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editGroupEnroll">
+                                <label class="form-check-label" for="editGroupEnroll">Групповая запись (5+ человек) — скидка 15%</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editIntensive">
+                                <label class="form-check-label" for="editIntensive">Интенсивный курс — +20%</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editSupplementary">
+                                <label class="form-check-label" for="editSupplementary">Доп. материалы — +2000 руб/студент</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editPersonalized">
+                                <label class="form-check-label" for="editPersonalized">Индивидуальные занятия — +1500 руб/неделю</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editExcursions">
+                                <label class="form-check-label" for="editExcursions">Культурные экскурсии — +25%</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editAssessment">
+                                <label class="form-check-label" for="editAssessment">Оценка уровня — +300 руб</label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input edit-option" type="checkbox" id="editInteractive">
+                                <label class="form-check-label" for="editInteractive">Интерактивная платформа — +50%</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Общая стоимость</label>
+                            <div class="alert alert-info mb-0">
+                                <strong id="editTotalPrice">0</strong> руб.
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Подтверждение удаления</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Вы уверены, что хотите удалить заявку?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Да</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>LinguaSchool</h5>
+                    <p>Школа иностранных языков</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Контакты</h5>
+                    <p><i class="bi bi-telephone"></i> +7 (495) 123-45-67</p>
+                    <p><i class="bi bi-envelope"></i> info@linguaschool.ru</p>
+                    <p><i class="bi bi-geo-alt"></i> г. Москва, ул. Примерная, 1</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Мы в соцсетях</h5>
+                    <a href="#" class="text-light me-3"><i class="bi bi-telegram fs-4"></i></a>
+                    <a href="#" class="text-light me-3"><i class="bi bi-whatsapp fs-4"></i></a>
+                    <a href="#" class="text-light"><i class="bi bi-instagram fs-4"></i></a>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center mb-0">© 2026 LinguaSchool. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Наш скрипт -->
+    <script src="profile.js"></script>
+</body>
+</html>

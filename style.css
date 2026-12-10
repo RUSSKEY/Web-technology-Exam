@@ -6,7 +6,7 @@ body {
 }
 
 /* Выделение выбранного репетитора */
-.tutor-selected {
+.tutor-selected td {
     background-color: #d1e7dd !important;
 }
 
@@ -33,4 +33,20 @@ body {
     h2 {
         font-size: 1.5rem;
     }
+}
+
+/* Плавающее уведомление */
+#alertContainer {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 600px;
+    z-index: 9999;
+}
+
+#alertContainer .alert {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
 }
